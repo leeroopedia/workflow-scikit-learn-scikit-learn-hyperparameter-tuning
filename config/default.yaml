@@ -1,0 +1,129 @@
+# Default configuration for hyperparameter tuning workflow
+# -------------------------------------------------------
+
+# Dataset settings
+data:
+  # Built-in dataset name: "iris", "digits", "wine", "breast_cancer"
+  # Or "synthetic" for make_classification
+  dataset: "breast_cancer"
+  test_size: 0.2
+  random_state: 42
+
+  # Synthetic dataset settings (only used when dataset: "synthetic")
+  synthetic:
+    n_samples: 1000
+    n_features: 20
+    n_informative: 10
+    n_classes: 2
+
+# Pipeline settings
+pipeline:
+  # Preprocessing scaler: "standard", "minmax", "robust", or "none"
+  scaler: "standard"
+  # Classifier: "logistic_regression", "svm", "random_forest", "gradient_boosting"
+  classifier: "svm"
+
+# Search strategy
+search:
+  # Strategy: "grid" or "random"
+  strategy: "grid"
+  # Scoring metric: "accuracy", "f1", "f1_weighted", "roc_auc", "precision", "recall"
+  scoring: "accuracy"
+  # Cross-validation folds
+  cv_folds: 5
+  # Number of parallel jobs (-1 for all cores)
+  n_jobs: -1
+  # Verbosity level (0=silent, 1=progress, 2=detailed)
+  verbose: 1
+  # Refit best model on full training set
+  refit: true
+  # Return training scores for analysis
+  return_train_score: true
+
+  # RandomizedSearchCV-specific settings
+  random:
+    n_iter: 50
+    random_state: 42
+
+# Parameter grids (per classifier)
+# For pipeline parameters, use double-underscore notation:
+#   classifier__param_name
+param_grids:
+  logistic_regression:
+    classifier__C: [0.001, 0.01, 0.1, 1.0, 10.0, 100.0]
+    classifier__solver: ["lbfgs", "liblinear", "saga"]
+    classifier__max_iter: [200]
+
+  svm:
+    classifier__C: [0.1, 1.0, 10.0, 100.0]
+    classifier__kernel: ["linear", "rbf", "poly"]
+    classifier__gamma: ["scale", "auto"]
+
+  random_forest:
+    classifier__n_estimators: [50, 100, 200]
+    classifier__max_depth: [5, 10, 20, null]
+    classifier__min_samples_split: [2, 5, 10]
+    classifier__min_samples_leaf: [1, 2, 4]
+
+  gradient_boosting:
+    classifier__n_estimators: [50, 100, 200]
+    classifier__learning_rate: [0.01, 0.1, 0.2]
+    classifier__max_depth: [3, 5, 7]
+    classifier__subsample: [0.8, 1.0]
+
+# Parameter distributions for RandomizedSearchCV
+param_distributions:
+  logistic_regression:
+    classifier__C:
+      distribution: "loguniform"
+      low: 0.001
+      high: 100.0
+    classifier__solver: ["lbfgs", "liblinear", "saga"]
+    classifier__max_iter: [200]
+
+  svm:
+    classifier__C:
+      distribution: "loguniform"
+      low: 0.01
+      high: 1000.0
+    classifier__kernel: ["linear", "rbf", "poly"]
+    classifier__gamma:
+      distribution: "loguniform"
+      low: 0.0001
+      high: 1.0
+
+  random_forest:
+    classifier__n_estimators:
+      distribution: "randint"
+      low: 50
+      high: 300
+    classifier__max_depth:
+      distribution: "randint"
+      low: 3
+      high: 30
+    classifier__min_samples_split:
+      distribution: "randint"
+      low: 2
+      high: 20
+    classifier__min_samples_leaf:
+      distribution: "randint"
+      low: 1
+      high: 10
+
+  gradient_boosting:
+    classifier__n_estimators:
+      distribution: "randint"
+      low: 50
+      high: 300
+    classifier__learning_rate:
+      distribution: "loguniform"
+      low: 0.001
+      high: 0.5
+    classifier__max_depth:
+      distribution: "randint"
+      low: 2
+      high: 10
+    classifier__subsample:
+      distribution: "uniform"
+      low: 0.6
+      high: 1.0
